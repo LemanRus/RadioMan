@@ -45,9 +45,9 @@ class SmdResistorMarkingCalculator(markings: JSONObject) {
     private fun formatResult(resistance: Double, precision: Boolean): String {
         val base = when {
             resistance == 0.0 -> "0 Ом (перемычка)"
-            resistance < 1000 -> "${trim(resistance)} Ом"
-            resistance < 1_000_000 -> "${trim(resistance / 1000)} кОм"
-            else -> "${trim(resistance / 1_000_000)} МОм"
+            resistance < 1000 -> "${ValueFormatter.g(resistance)} Ом"
+            resistance < 1_000_000 -> "${ValueFormatter.g(resistance / 1000)} кОм"
+            else -> "${ValueFormatter.g(resistance / 1_000_000)} МОм"
         }
         val suffix = when {
             resistance == 0.0 -> ""
@@ -57,8 +57,6 @@ class SmdResistorMarkingCalculator(markings: JSONObject) {
         return "Результат: $base$suffix"
     }
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 
     private fun JSONObject.toStringDoubleMap(): Map<String, Double> {
         val map = mutableMapOf<String, Double>()

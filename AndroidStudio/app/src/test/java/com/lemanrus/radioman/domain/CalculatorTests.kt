@@ -53,3 +53,33 @@ class ParallelResistorCalculatorTest {
         assertEquals("5 Ом", ParallelResistorCalculator.calculate(listOf("10", "10")))
     }
 }
+
+class ValueFormatterGTest {
+    @Test
+    fun matchesPythonG() {
+        assertEquals("10.0935", ValueFormatter.g(10.093535783537956))
+        assertEquals("29", ValueFormatter.g(29.000000000000004))
+        assertEquals("0.578704", ValueFormatter.g(0.5787037037037036))
+        assertEquals("462.963", ValueFormatter.g(462.96296296296293))
+        assertEquals("0.0001", ValueFormatter.g(0.0001))
+        assertEquals("1e-05", ValueFormatter.g(0.00001))
+        assertEquals("1e+06", ValueFormatter.g(1_000_000.0))
+        assertEquals("123457", ValueFormatter.g(123456.7))
+        assertEquals("1.23457e+06", ValueFormatter.g(1234567.0))
+        assertEquals("0", ValueFormatter.g(0.0))
+        assertEquals("-2.5", ValueFormatter.g(-2.5))
+    }
+
+    @Test
+    fun ledResultMatchesKivyFormat() {
+        val r = LedCalculator.calculate("12", "2", "20", "3")
+        assertEquals("300 Ом", r.resistance)
+        assertEquals("600 мВт", r.power)
+        assertEquals("60 мА", r.current)
+    }
+
+    @Test
+    fun resistorFormatUsesSixSignificantDigits() {
+        assertEquals("1.2 кОм", ValueFormatter.formatResistor(1200.0000000000002))
+    }
+}

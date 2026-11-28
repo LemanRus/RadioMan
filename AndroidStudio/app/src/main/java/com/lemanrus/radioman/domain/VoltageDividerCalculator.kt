@@ -17,7 +17,7 @@ object VoltageDividerCalculator {
             val rr2 = r2.toDouble()
             val vout = rr2 * v / (rr1 + rr2)
             val rate = v / vout
-            DividerVoltageResult(trim(vout), trim(rate))
+            DividerVoltageResult(ValueFormatter.g(vout), ValueFormatter.g(rate))
         } catch (_: Exception) {
             DividerVoltageResult(ValueFormatter.INVALID, "")
         }
@@ -37,9 +37,9 @@ object VoltageDividerCalculator {
                 val voutCorrected = e24 * v / (rr1 + e24)
                 DividerResistanceResult(
                     r2 = formatResistance(r2),
-                    rate = trim(rate),
+                    rate = ValueFormatter.g(rate),
                     r2E24 = formatResistance(e24),
-                    vOutE24 = "${trim(voutCorrected)} В"
+                    vOutE24 = "${ValueFormatter.g(voutCorrected)} В"
                 )
             }
         } catch (_: Exception) {
@@ -47,13 +47,6 @@ object VoltageDividerCalculator {
         }
     }
 
-    private fun formatResistance(r2: Double): String = when {
-        r2 == 0.0 -> "0 Ом (перемычка)"
-        r2 < 1000 -> "${trim(r2)} Ом"
-        r2 < 1_000_000 -> "${trim(r2 / 1000)} кОм"
-        else -> "${trim(r2 / 1_000_000)} МОм"
-    }
+    private fun formatResistance(r2: Double): String = ValueFormatter.formatResistor(r2)
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 }

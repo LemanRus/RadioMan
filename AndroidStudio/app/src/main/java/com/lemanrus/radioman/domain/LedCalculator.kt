@@ -33,8 +33,8 @@ object LedCalculator {
                 LedResult(
                     resistance = ValueFormatter.formatResistor(ledResistance),
                     e24 = ValueFormatter.formatResistor(e24Result),
-                    power = "${trim((v - lv) * lc * q)} мВт",
-                    current = "${trim(lc * q)} мА"
+                    power = "${ValueFormatter.g((v - lv) * lc * q)} мВт",
+                    current = "${ValueFormatter.g(lc * q)} мА"
                 )
             }
         } catch (_: NumberFormatException) {
@@ -42,6 +42,4 @@ object LedCalculator {
         }
     }
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 }

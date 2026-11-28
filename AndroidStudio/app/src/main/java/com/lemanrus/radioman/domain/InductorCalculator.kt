@@ -17,7 +17,7 @@ object InductorCalculator {
                         0.47 / (0.755 + 1 / formFactor).pow(1.44)
                     )
                 )
-            return "${trim(induction)} мкГн"
+            return "${ValueFormatter.g(induction)} мкГн"
         } catch (_: Exception) {
             ValueFormatter.INVALID
         }
@@ -44,10 +44,10 @@ object InductorCalculator {
             val inductorTurnsInt = kotlin.math.round(inductorTurns)
             val inductorLengthInt = inductorTurnsInt * ot * 10
             SizeResult(
-                length = "${trim(inductorLength * 10)} мм",
-                lengthInt = "${trim(inductorLengthInt)} мм",
-                turns = "${trim(inductorTurns)} витка(ов)",
-                turnsInt = "${trim(inductorTurnsInt)} витка(ов)"
+                length = "${ValueFormatter.g(inductorLength * 10)} мм",
+                lengthInt = "${ValueFormatter.g(inductorLengthInt)} мм",
+                turns = "${ValueFormatter.g(inductorTurns)} витка(ов)",
+                turnsInt = "${ValueFormatter.g(inductorTurnsInt)} витка(ов)"
             )
         } catch (_: Exception) {
             val err = ValueFormatter.INVALID
@@ -55,6 +55,4 @@ object InductorCalculator {
         }
     }
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 }
