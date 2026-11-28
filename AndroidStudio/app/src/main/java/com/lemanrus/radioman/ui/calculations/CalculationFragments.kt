@@ -114,14 +114,14 @@ class InductorSizeFragment : ToolbarContentFragment(R.layout.fragment_calc_scrol
         super.onViewCreated(view, savedInstanceState)
         val henrys = view.fieldHint("Индуктивность, мкГн")
         val diameter = view.fieldHint("Диаметр каркаса, мм")
-        val oneTurn = view.fieldHint("Шаг намотки, мм")
+        val wireDiameter = view.fieldHint("Диаметр провода, мм")
         val t1 = view.resultRow("Расчётное число витков:")
         val t2 = view.resultRow("Целое число витков:")
         val l1 = view.resultRow("Расчётная длина намотки, мм:")
         val l2 = view.resultRow("Длина намотки при целом числе витков, мм:")
         view.calcButton {
             val res = InductorCalculator.calculateTurns(
-                henrys.text.toString(), diameter.text.toString(), oneTurn.text.toString()
+                henrys.text.toString(), diameter.text.toString(), wireDiameter.text.toString()
             )
             t1.show(res.turns)
             t2.show(res.turnsInt)

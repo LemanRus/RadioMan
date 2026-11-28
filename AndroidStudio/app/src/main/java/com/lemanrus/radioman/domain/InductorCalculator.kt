@@ -30,11 +30,12 @@ object InductorCalculator {
         val turnsInt: String
     )
 
-    fun calculateTurns(henrys: String, diameter: String, oneTurn: String): SizeResult {
+    fun calculateTurns(henrys: String, diameter: String, wireDiameter: String): SizeResult {
         return try {
             val h = henrys.toDouble()
             val d = diameter.toDouble() / 10.0
-            val ot = oneTurn.toDouble() / 10.0
+            // Витки считаются плотно уложенными: шаг намотки равен диаметру провода (как в Kivy-версии).
+            val ot = wireDiameter.toDouble() / 10.0
             val inductorLength = (
                 50 * ot.pow(2) * h + sqrt(5.0) * sqrt(
                     500 * ot.pow(4) * h.pow(2) + 9 * ot.pow(2) * d.pow(3) * h
