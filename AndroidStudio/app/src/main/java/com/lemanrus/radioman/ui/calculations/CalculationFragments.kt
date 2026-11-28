@@ -131,15 +131,24 @@ class InductorSizeFragment : ToolbarContentFragment(R.layout.fragment_calc_scrol
     }
 }
 
-class ParallelResistorFragment : ToolbarContentFragment(R.layout.fragment_calc_scroll) {
+/**
+ * Калькулятор со списком однотипных полей ввода: кнопки «Добавить», «Очистить»,
+ * «Рассчитать», результат — под полями (как в Kivy-версии).
+ */
+abstract class DynamicInputsFragment : ToolbarContentFragment(R.layout.fragment_calc_scroll) {
     private val inputs = mutableListOf<TextInputEditText>()
-    private lateinit var resultView: ResultRow
     private lateinit var fieldsContainer: LinearLayout
+    private lateinit var resultRow: ResultRow
 
-    override fun screenTitleRes() = R.string.parallel_resistor_title
+    /** Подсказка для поля с номером [number] (нумерация с 1). */
+    protected abstract fun hintFor(number: Int): String
+    protected abstract fun resultLabel(): String
+    protected abstract fun addButtonText(): String
+    protected abstract fun calculate(values: List<String>): String
 
     override fun onViewCreated(view: android.view.View, savedInstanceState: android.os.Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val container = view.findViewById<LinearLayout>(R.id.calcContainer)
         fieldsContainer = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
@@ -147,27 +156,25 @@ class ParallelResistorFragment : ToolbarContentFragment(R.layout.fragment_calc_s
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         }
-        val container = view.findViewById<LinearLayout>(R.id.calcContainer)
         container.addView(fieldsContainer)
-        addResistorField("Резистор 1, Ом")
-        addResistorField("Резистор 2, Ом")
-        var counter = 2
-        MaterialButton(requireContext()).apply {
-            text = getString(R.string.add)
-            setOnClickListener {
-                counter++
-                addResistorField("Резистор $counter, Ом")
-            }
+        repeat(MIN_FIELDS) { addField() }
+
+        fun button(text: String, onClick: () -> Unit) = MaterialButton(requireContext()).apply {
+            this.text = text
+            setOnClickListener { onClick() }
         }.also { container.addView(it) }
-        view.calcButton {
-            resultView.show(ParallelResistorCalculator.calculate(inputs.map { it.text.toString() }))
+
+        button(addButtonText()) { addField() }
+        button(getString(R.string.clear)) { reset() }
+        button(getString(R.string.calculate)) {
+            resultRow.show(calculate(inputs.map { it.text.toString() }))
         }
-        resultView = view.resultRow("Сопротивление:")
+        resultRow = view.resultRow(resultLabel())
     }
 
-    private fun addResistorField(label: String) {
+    private fun addField() {
         val layout = TextInputLayout(requireContext()).apply {
-            hint = label
+            hint = hintFor(inputs.size + 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -182,21 +189,34 @@ class ParallelResistorFragment : ToolbarContentFragment(R.layout.fragment_calc_s
         fieldsContainer.addView(layout)
         inputs.add(edit)
     }
+
+    /** Возвращает форму к исходному виду: два пустых поля, результат стёрт. */
+    private fun reset() {
+        fieldsContainer.removeAllViews()
+        inputs.clear()
+        repeat(MIN_FIELDS) { addField() }
+        resultRow.show("")
+    }
+
+    private companion object {
+        const val MIN_FIELDS = 2
+    }
 }
 
-class SerialCapacitorFragment : ToolbarContentFragment(R.layout.fragment_calc_scroll) {
-    private val inputs = mutableListOf<TextInputEditText>()
+class ParallelResistorFragment : DynamicInputsFragment() {
+    override fun screenTitleRes() = R.string.parallel_resistor_title
+    override fun hintFor(number: Int) = "Резистор $number, Ом"
+    override fun resultLabel() = "Сопротивление:"
+    override fun addButtonText() = "Добавить резистор"
+    override fun calculate(values: List<String>) = ParallelResistorCalculator.calculate(values)
+}
+
+class SerialCapacitorFragment : DynamicInputsFragment() {
     override fun screenTitleRes() = R.string.serial_capacitor_title
-    override fun onViewCreated(view: android.view.View, savedInstanceState: android.os.Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        fun addField(label: String) { inputs.add(view.fieldHint(label)) }
-        addField("Конденсатор 1, пФ")
-        addField("Конденсатор 2, пФ")
-        val result = view.resultRow("Ёмкость:")
-        view.calcButton {
-            result.show(SerialCapacitorCalculator.calculate(inputs.map { it.text.toString() }))
-        }
-    }
+    override fun hintFor(number: Int) = "Конденсатор $number, пФ"
+    override fun resultLabel() = "Ёмкость:"
+    override fun addButtonText() = "Добавить конденсатор"
+    override fun calculate(values: List<String>) = SerialCapacitorCalculator.calculate(values)
 }
 
 class VoltageDividerVoltageFragment : ToolbarContentFragment(R.layout.fragment_calc_scroll) {

@@ -9,6 +9,7 @@
     <string name="invalid_input">Неверный ввод!</string>
     <string name="calculate">Рассчитать</string>
     <string name="result">Результат:</string>
+    <string name="clear">Очистить</string>
     <string name="add">Добавить</string>
     <string name="reset">Сбросить</string>
     <string name="loading">Загрузка…</string>
