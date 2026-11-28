@@ -11,6 +11,22 @@ class E24NominalsTest {
     }
 }
 
+class E24NominalsEdgeCasesTest {
+    @Test
+    fun zeroNegativeAndNonFinite_returnZeroWithoutHanging() {
+        assertEquals(0.0, E24Nominals.calculateStandardResistor(0.0, true), 0.0)
+        assertEquals(0.0, E24Nominals.calculateStandardResistor(-5.0, false), 0.0)
+        assertEquals(0.0, E24Nominals.calculateStandardResistor(Double.NaN, true), 0.0)
+        assertEquals(0.0, E24Nominals.calculateStandardResistor(Double.POSITIVE_INFINITY, true), 0.0)
+    }
+
+    @Test
+    fun ledZeroCurrent_isInvalidInput() {
+        val result = LedCalculator.calculate("5", "2", "0", "1")
+        assertEquals(ValueFormatter.INVALID, result.resistance)
+    }
+}
+
 class UnitConverterTest {
     @Test
     fun sameUnit_returnsValue() {

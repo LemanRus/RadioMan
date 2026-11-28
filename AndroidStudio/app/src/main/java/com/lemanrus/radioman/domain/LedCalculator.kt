@@ -15,7 +15,13 @@ object LedCalculator {
             val lc = ledCur.toDouble()
             val q = ledQuant.toDouble()
             val ledResistance = (v - lv * q) / (lc / 1000.0)
-            if (ledResistance < 0) {
+            if (ledResistance.isNaN() || ledResistance.isInfinite()) {
+                return LedResult(
+                    ValueFormatter.INVALID, ValueFormatter.INVALID,
+                    ValueFormatter.INVALID, ValueFormatter.INVALID
+                )
+            }
+            if (ledResistance <= 0) {
                 LedResult(
                     resistance = "Слишком малое напряжение источника питания!",
                     e24 = "",
