@@ -46,9 +46,9 @@ object LmRegulatorCalculator {
                 LmVoltageResult(
                     r2 = ValueFormatter.formatResistor(r2),
                     r2Corrected = ValueFormatter.formatResistor(r2Corrected),
-                    vOut = "${trim(voutCorrected)} В",
+                    vOut = "${ValueFormatter.g(voutCorrected)} В",
                     recommend = recommend,
-                    power = "${trim(power)} Вт"
+                    power = "${ValueFormatter.g(power)} Вт"
                 )
             }
         } catch (_: Exception) {
@@ -80,15 +80,15 @@ object LmRegulatorCalculator {
                     if (vo !in 3.0..38.0) {
                         "Падение напряжения должно быть больше 2В и меньше 38В!"
                     } else {
-                        "${trim(vo + 3.7)} В"
+                        "${ValueFormatter.g(vo + 3.7)} В"
                     }
                 } else ""
                 LmCurrentResult(
                     r1 = ValueFormatter.formatResistor(r1),
                     r1Corrected = ValueFormatter.formatResistor(r1Corrected),
-                    r1Power = "${trim(powerR1)} Вт",
-                    r1PowerCorrected = "${trim(powerCorrected)} Вт",
-                    iOutCorrected = "${trim(ioutCorrected * 1000)} мА",
+                    r1Power = "${ValueFormatter.g(powerR1)} Вт",
+                    r1PowerCorrected = "${ValueFormatter.g(powerCorrected)} Вт",
+                    iOutCorrected = "${ValueFormatter.g(ioutCorrected)} А",
                     recommend = recommend,
                     vin = vinText
                 )
@@ -102,6 +102,4 @@ object LmRegulatorCalculator {
         }
     }
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 }

@@ -44,15 +44,13 @@ class ThResistorMarkingCalculator(markings: JSONObject) {
         }
 
         val formatted = when {
-            resistance < 1000 -> "${trim(resistance)} Ом"
-            resistance < 1_000_000 -> "${trim(resistance / 1000)} кОм"
-            else -> "${trim(resistance / 1_000_000)} МОм"
+            resistance < 1000 -> "${ValueFormatter.g(resistance)} Ом"
+            resistance < 1_000_000 -> "${ValueFormatter.g(resistance / 1000)} кОм"
+            else -> "${ValueFormatter.g(resistance / 1_000_000)} МОм"
         }
         return "Результат: $formatted $toleranceStr$thermalSuffix"
     }
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 
     private fun JSONObject.toStringMap(): Map<String, String> {
         val map = mutableMapOf<String, String>()

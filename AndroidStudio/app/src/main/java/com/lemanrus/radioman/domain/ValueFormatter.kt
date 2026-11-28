@@ -3,6 +3,10 @@ package com.lemanrus.radioman.domain
 object ValueFormatter {
     const val INVALID = "Неверный ввод"
 
+    /** Сообщение об ошибке/подсказка (его показываем без подписи результата). */
+    fun isMessage(value: String): Boolean =
+        value.startsWith("Неверный ввод") || value.endsWith("!") || value == "Непереводимые величины"
+
     fun formatResistor(resistance: Double): String = when {
         resistance == 0.0 -> "0 Ом (перемычка)"
         resistance < 1000 -> "${trimDouble(resistance)} Ом"
@@ -27,8 +31,26 @@ object ValueFormatter {
         }
     }
 
-    private fun trimDouble(value: Double): String {
-        return if (value == value.toLong().toDouble()) value.toLong().toString()
-        else value.toString().trimEnd('0').trimEnd('.')
+    private fun trimDouble(value: Double): String = g(value)
+
+    /**
+     * Аналог Python-форматирования "{:g}": 6 значащих цифр, без хвостовых нулей,
+     * экспоненциальная запись при показателе < -4 или >= 6 (например, 1e+06, 1.5e-05).
+     */
+    fun g(value: Double, precision: Int = 6): String {
+        if (value.isNaN()) return "nan"
+        if (value.isInfinite()) return if (value > 0) "inf" else "-inf"
+        if (value == 0.0) return if (1.0 / value < 0) "-0" else "0"
+        val rounded = java.math.BigDecimal(value).round(java.math.MathContext(precision, java.math.RoundingMode.HALF_EVEN))
+        val exp = rounded.precision() - rounded.scale() - 1
+        return if (exp < -4 || exp >= precision) {
+            val mantissa = rounded.movePointLeft(exp).stripTrailingZeros().toPlainString()
+            val sign = if (exp < 0) "-" else "+"
+            val absExp = kotlin.math.abs(exp)
+            "${mantissa}e$sign${if (absExp < 10) "0$absExp" else "$absExp"}"
+        } else {
+            val plain = rounded.stripTrailingZeros().toPlainString()
+            plain
+        }
     }
 }
