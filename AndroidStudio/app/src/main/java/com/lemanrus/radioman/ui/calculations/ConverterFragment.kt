@@ -1,7 +1,10 @@
 package com.lemanrus.radioman.ui.calculations
 
+import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
@@ -12,37 +15,78 @@ import com.lemanrus.radioman.ui.common.ToolbarContentFragment
 
 class ConverterFragment : ToolbarContentFragment(R.layout.fragment_converter) {
 
+    private lateinit var fromSpinner: Spinner
+    private lateinit var toSpinner: Spinner
+    private lateinit var input: TextInputEditText
+    private lateinit var result: TextView
+    private var updatingToSpinner = false
+
     override fun screenTitleRes() = R.string.converter_title
 
-    override fun onViewCreated(view: android.view.View, savedInstanceState: android.os.Bundle?) {
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val units = UnitConverter.allUnits
-        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, units)
-        val from = view.findViewById<Spinner>(R.id.fromUnitSpinner)
-        val to = view.findViewById<Spinner>(R.id.toUnitSpinner)
-        from.adapter = adapter
-        to.adapter = adapter
-        val input = view.findViewById<TextInputEditText>(R.id.valueInput)
-        val result = view.findViewById<TextView>(R.id.resultText)
-        val calc = {
-            result.text = UnitConverter.convert(
-                input.text?.toString()?.trim().orEmpty(),
-                from.selectedItem.toString(),
-                to.selectedItem.toString()
-            )
+        fromSpinner = view.findViewById(R.id.fromUnitSpinner)
+        toSpinner = view.findViewById(R.id.toUnitSpinner)
+        input = view.findViewById(R.id.valueInput)
+        result = view.findViewById(R.id.resultText)
+
+        fromSpinner.adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_dropdown_item,
+            UnitConverter.allUnits
+        )
+
+        refreshToUnits(preserveSelection = false)
+
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) = calculate()
+        })
+
+        fromSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                refreshToUnits(preserveSelection = true)
+                calculate()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
-        val watcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { calc() }
-            override fun afterTextChanged(s: Editable?) {}
+
+        toSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (!updatingToSpinner) calculate()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
-        input.addTextChangedListener(watcher)
-        from.onItemSelectedListener = simpleListener { calc() }
-        to.onItemSelectedListener = simpleListener { calc() }
     }
 
-    private fun simpleListener(block: () -> Unit) = object : android.widget.AdapterView.OnItemSelectedListener {
-        override fun onItemSelected(parent: android.widget.AdapterView<*>?, v: android.view.View?, pos: Int, id: Long) = block()
-        override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+    private fun refreshToUnits(preserveSelection: Boolean) {
+        val fromUnit = fromSpinner.selectedItem?.toString() ?: return
+        val compatible = UnitConverter.compatibleUnits(fromUnit)
+        val previousTo = if (preserveSelection) toSpinner.selectedItem?.toString() else null
+
+        updatingToSpinner = true
+        toSpinner.adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_dropdown_item,
+            compatible
+        )
+        val index = when {
+            previousTo != null && previousTo in compatible -> compatible.indexOf(previousTo)
+            fromUnit in compatible -> compatible.indexOf(fromUnit).coerceAtLeast(0)
+            else -> 0
+        }
+        toSpinner.setSelection(index)
+        updatingToSpinner = false
+    }
+
+    private fun calculate() {
+        val fromUnit = fromSpinner.selectedItem?.toString() ?: return
+        val toUnit = toSpinner.selectedItem?.toString() ?: return
+        result.text = UnitConverter.convert(
+            input.text?.toString()?.trim().orEmpty(),
+            fromUnit,
+            toUnit
+        )
     }
 }

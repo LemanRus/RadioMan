@@ -19,18 +19,28 @@ object UnitConverter {
         "мкФнФ" to 1000.0, "пФмкФ" to 0.000001, "мкФпФ" to 1000000.0
     )
 
-    val allUnits = listOf(
-        "мил", "дюйм", "см", "мм", "мил²", "дюйм²", "см²", "мм²",
-        "круг. мил", "пФ", "нФ", "мкФ", "Ватт", "эрг/с"
-    )
+    val lengthUnits = listOf("мил", "дюйм", "см", "мм")
+    val areaUnits = listOf("мил²", "дюйм²", "см²", "мм²", "круг. мил")
+    val capacitanceUnits = listOf("пФ", "нФ", "мкФ")
+    val powerUnits = listOf("Ватт", "эрг/с")
+
+    val allUnits = lengthUnits + areaUnits + capacitanceUnits + powerUnits
+
+    fun compatibleUnits(fromUnit: String): List<String> = when (fromUnit) {
+        in lengthUnits -> lengthUnits
+        in areaUnits -> areaUnits
+        in capacitanceUnits -> capacitanceUnits
+        in powerUnits -> powerUnits
+        else -> allUnits
+    }
 
     fun convert(value: String, fromUnit: String, toUnit: String): String {
+        if (value.isBlank()) return ""
         return try {
             if (fromUnit == toUnit) {
                 trimDouble(value.toDouble())
             } else {
-                val direction = fromUnit + toUnit
-                val factor = fromTo[direction]
+                val factor = fromTo[fromUnit + toUnit]
                     ?: return "Непереводимые величины"
                 trimDouble(value.toDouble() * factor)
             }

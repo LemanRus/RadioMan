@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="15dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <ImageView
+                android:id="@+id/capacitorBg"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:contentDescription="@string/th_capacitors"
+                android:scaleType="fitXY"
+                android:src="@drawable/th_capacitor_bg"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintDimensionRatio="1:1.05"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_percent="0.92" />
+
+            <EditText
+                android:id="@+id/markingInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:gravity="center"
+                android:hint="1u0"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textVisiblePassword|textNoSuggestions"
+                android:maxLength="5"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#B3FFFFFF"
+                android:textCursorDrawable="@drawable/marking_cursor"
+                android:textSize="48sp"
+                app:layout_constraintBottom_toBottomOf="@id/capacitorBg"
+                app:layout_constraintEnd_toEndOf="@id/capacitorBg"
+                app:layout_constraintStart_toStartOf="@id/capacitorBg"
+                app:layout_constraintTop_toTopOf="@id/capacitorBg"
+                app:layout_constraintVertical_bias="0.38"
+                app:layout_constraintWidth_percent="0.55" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardElevation="1dp">
+
+            <TextView
+                android:id="@+id/resultText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="15dp"
+                android:text="@string/result"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>

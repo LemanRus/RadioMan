@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="resistor_band_corner">2dp</dimen>
+    <dimen name="resistor_color_menu_width">160dp</dimen>
+    <dimen name="resistor_color_item_height">44dp</dimen>
+</resources>

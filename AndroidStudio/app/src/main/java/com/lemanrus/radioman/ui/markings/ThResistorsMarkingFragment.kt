@@ -3,19 +3,19 @@ package com.lemanrus.radioman.ui.markings
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.LinearLayout
+import android.widget.AutoCompleteTextView
 import android.widget.TextView
 import com.lemanrus.radioman.R
 import com.lemanrus.radioman.data.DataRepository
 import com.lemanrus.radioman.domain.ThResistorMarkingCalculator
-import com.lemanrus.radioman.ui.common.ResistorBandView
-import com.lemanrus.radioman.ui.common.ResistorColor
+import com.lemanrus.radioman.ui.common.ResistorColorPopup
+import com.lemanrus.radioman.ui.common.ThroughHoleResistorView
 import com.lemanrus.radioman.ui.common.ToolbarContentFragment
 
 class ThResistorsMarkingFragment : ToolbarContentFragment(R.layout.fragment_th_resistors) {
 
     private lateinit var calculator: ThResistorMarkingCalculator
-    private val bandViews = mutableListOf<ResistorBandView>()
+    private lateinit var resistorView: ThroughHoleResistorView
     private var bandCount = 3
 
     override fun screenTitleRes() = R.string.th_resistors
@@ -25,45 +25,35 @@ class ThResistorsMarkingFragment : ToolbarContentFragment(R.layout.fragment_th_r
         calculator = ThResistorMarkingCalculator(
             DataRepository.getInstance(requireContext()).loadResistorMarkings()
         )
-        val spinner = view.findViewById<android.widget.Spinner>(R.id.bandCountSpinner)
-        spinner.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
-            listOf("3", "4", "5", "6")
-        )
-        spinner.setSelection(0)
-        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                bandCount = pos + 3
-                rebuildBands(view)
+        resistorView = view.findViewById(R.id.resistorView)
+        resistorView.onColorsChanged = { calculate(view) }
+        resistorView.onBandClick = { index ->
+            ResistorColorPopup.show(resistorView, bandCount, index) { color ->
+                resistorView.setBandColor(index, color)
             }
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
-        rebuildBands(view)
-    }
 
-    private fun rebuildBands(view: View) {
-        val container = view.findViewById<LinearLayout>(R.id.bandsContainer)
-        container.removeAllViews()
-        bandViews.clear()
-        repeat(bandCount) { index ->
-            val band = ResistorBandView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    marginStart = 4
-                    marginEnd = 4
-                }
-                configure(index, bandCount, ResistorColor.BLACK)
-                onColorChanged = { calculate(view) }
-            }
-            bandViews.add(band)
-            container.addView(band)
+        val options = listOf("3", "4", "5", "6")
+        val dropdown = view.findViewById<AutoCompleteTextView>(R.id.bandCountDropdown)
+        val adapter = ArrayAdapter(requireContext(), R.layout.item_band_count, options)
+        dropdown.setAdapter(adapter)
+        dropdown.setText(bandCount.toString(), false)
+        dropdown.threshold = 100
+        dropdown.post {
+            dropdown.dropDownWidth = dropdown.width
+            dropdown.dropDownVerticalOffset = 4
         }
-        calculate(view)
+        dropdown.setOnClickListener { dropdown.showDropDown() }
+        dropdown.setOnItemClickListener { _, _, position, _ ->
+            bandCount = position + 3
+            dropdown.setText(bandCount.toString(), false)
+            resistorView.setBands(bandCount)
+        }
+        resistorView.setBands(bandCount)
     }
 
     private fun calculate(view: View) {
-        val colors = bandViews.map { it.selectedColor.displayName }
-        val result = calculator.calculate(colors, bandCount)
+        val result = calculator.calculate(resistorView.getBandColorNames(), bandCount)
         view.findViewById<TextView>(R.id.resultText).text = result
     }
 }

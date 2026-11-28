@@ -24,34 +24,35 @@ enum class ResistorColor(val displayName: String, val colorRes: Int, val darkTex
             val all = entries
             return when (bandCount) {
                 3 -> when (bandIndex) {
-                    0 -> all.drop(3).take(3)
-                    1 -> all.drop(2)
+                    0 -> all.drop(3) // brown..white
+                    1 -> all.drop(2) // black..white
                     2 -> all
                     else -> all
                 }
                 4 -> when (bandIndex) {
-                    0 -> all.drop(3).take(3)
+                    0 -> all.drop(3)
                     1 -> all.drop(2)
-                    2 -> all.dropLast(1)
-                    3 -> all.dropLast(1)
+                    2, 3 -> all.dropLast(1)
                     else -> all
                 }
                 5 -> when (bandIndex) {
-                    0 -> all.drop(3).take(3)
-                    1 -> all.drop(2)
-                    2 -> all.drop(2)
+                    0 -> all.drop(3)
+                    1, 2 -> all.drop(2)
                     3, 4 -> all.dropLast(1)
                     else -> all
                 }
                 6 -> when (bandIndex) {
-                    0 -> all.drop(3).take(3)
+                    0 -> all.drop(3)
                     1, 2 -> all.drop(2)
                     3, 4 -> all.dropLast(1)
-                    5 -> listOf(BLACK, BROWN, RED, ORANGE, YELLOW, GREEN, BLUE, GRAY, WHITE)
+                    5 -> listOf(GOLD, SILVER, BROWN, RED, ORANGE, YELLOW, BLUE, VIOLET, WHITE)
                     else -> all
                 }
                 else -> all
             }
         }
+
+        fun defaultColor(bandCount: Int, bandIndex: Int): ResistorColor =
+            allowedColors(bandCount, bandIndex).first()
     }
 }
