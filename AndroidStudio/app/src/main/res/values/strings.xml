@@ -32,7 +32,7 @@
     <string name="schematics">Обозначения на схемах</string>
     <string name="pinout">Распиновки</string>
     <string name="connections">Типы соединений</string>
-    <string name="chips">Микроссхемы и компоненты</string>
+    <string name="chips">Микросхемы и компоненты</string>
     <string name="lifehacks">Лайфхаки</string>
     <string name="how_to">Как пользоваться</string>
     <string name="about">О программе</string>
