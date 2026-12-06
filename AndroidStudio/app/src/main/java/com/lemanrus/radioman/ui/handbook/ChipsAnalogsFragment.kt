@@ -16,13 +16,13 @@ class ChipsAnalogsFragment : ToolbarContentFragment(R.layout.fragment_chips_anal
 
     override fun screenTitleRes() = R.string.chips_analogs
 
+    // Раньше заголовок ставился в onViewCreated и сразу затирался базовым onResume.
+    override fun screenTitleOverride(): String? =
+        arguments?.getString("seriesTitle")?.takeIf { it.isNotEmpty() }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val seriesKey = arguments?.getString("seriesKey").orEmpty()
-        val seriesTitle = arguments?.getString("seriesTitle").orEmpty()
-        if (seriesTitle.isNotEmpty()) {
-            (activity as? com.lemanrus.radioman.MainActivity)?.updateToolbarTitle(seriesTitle)
-        }
 
         val overlay = view.findViewById<View>(R.id.loadingOverlay)
         val content = view.findViewById<View>(R.id.contentScroll)

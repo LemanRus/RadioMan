@@ -21,6 +21,10 @@ class ConverterFragment : ToolbarContentFragment(R.layout.fragment_converter) {
     private lateinit var result: TextView
     private var updatingToSpinner = false
 
+    private companion object {
+        const val DEFAULT_TO_UNIT = "дюйм"
+    }
+
     override fun screenTitleRes() = R.string.converter_title
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -73,6 +77,9 @@ class ConverterFragment : ToolbarContentFragment(R.layout.fragment_converter) {
         )
         val index = when {
             previousTo != null && previousTo in compatible -> compatible.indexOf(previousTo)
+            // Как в Kivy: по умолчанию «мил» → «дюйм»
+            previousTo == null && DEFAULT_TO_UNIT in compatible && fromUnit != DEFAULT_TO_UNIT ->
+                compatible.indexOf(DEFAULT_TO_UNIT)
             fromUnit in compatible -> compatible.indexOf(fromUnit).coerceAtLeast(0)
             else -> 0
         }

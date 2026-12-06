@@ -15,7 +15,13 @@ object LedCalculator {
             val lc = ledCur.toDouble()
             val q = ledQuant.toDouble()
             val ledResistance = (v - lv * q) / (lc / 1000.0)
-            if (ledResistance < 0) {
+            if (ledResistance.isNaN() || ledResistance.isInfinite()) {
+                return LedResult(
+                    ValueFormatter.INVALID, ValueFormatter.INVALID,
+                    ValueFormatter.INVALID, ValueFormatter.INVALID
+                )
+            }
+            if (ledResistance <= 0) {
                 LedResult(
                     resistance = "Слишком малое напряжение источника питания!",
                     e24 = "",
@@ -27,8 +33,8 @@ object LedCalculator {
                 LedResult(
                     resistance = ValueFormatter.formatResistor(ledResistance),
                     e24 = ValueFormatter.formatResistor(e24Result),
-                    power = "${trim((v - lv) * lc * q)} мВт",
-                    current = "${trim(lc * q)} мА"
+                    power = "${ValueFormatter.g((v - lv) * lc * q)} мВт",
+                    current = "${ValueFormatter.g(lc * q)} мА"
                 )
             }
         } catch (_: NumberFormatException) {
@@ -36,6 +42,4 @@ object LedCalculator {
         }
     }
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 }

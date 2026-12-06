@@ -17,7 +17,7 @@ object InductorCalculator {
                         0.47 / (0.755 + 1 / formFactor).pow(1.44)
                     )
                 )
-            return "${trim(induction)} мкГн"
+            return "${ValueFormatter.g(induction)} мкГн"
         } catch (_: Exception) {
             ValueFormatter.INVALID
         }
@@ -30,11 +30,12 @@ object InductorCalculator {
         val turnsInt: String
     )
 
-    fun calculateTurns(henrys: String, diameter: String, oneTurn: String): SizeResult {
+    fun calculateTurns(henrys: String, diameter: String, wireDiameter: String): SizeResult {
         return try {
             val h = henrys.toDouble()
             val d = diameter.toDouble() / 10.0
-            val ot = oneTurn.toDouble() / 10.0
+            // Витки считаются плотно уложенными: шаг намотки равен диаметру провода (как в Kivy-версии).
+            val ot = wireDiameter.toDouble() / 10.0
             val inductorLength = (
                 50 * ot.pow(2) * h + sqrt(5.0) * sqrt(
                     500 * ot.pow(4) * h.pow(2) + 9 * ot.pow(2) * d.pow(3) * h
@@ -44,10 +45,10 @@ object InductorCalculator {
             val inductorTurnsInt = kotlin.math.round(inductorTurns)
             val inductorLengthInt = inductorTurnsInt * ot * 10
             SizeResult(
-                length = "${trim(inductorLength * 10)} мм",
-                lengthInt = "${trim(inductorLengthInt)} мм",
-                turns = "${trim(inductorTurns)} витка(ов)",
-                turnsInt = "${trim(inductorTurnsInt)} витка(ов)"
+                length = "${ValueFormatter.g(inductorLength * 10)} мм",
+                lengthInt = "${ValueFormatter.g(inductorLengthInt)} мм",
+                turns = "${ValueFormatter.g(inductorTurns)} витка(ов)",
+                turnsInt = "${ValueFormatter.g(inductorTurnsInt)} витка(ов)"
             )
         } catch (_: Exception) {
             val err = ValueFormatter.INVALID
@@ -55,6 +56,4 @@ object InductorCalculator {
         }
     }
 
-    private fun trim(v: Double): String =
-        if (v == v.toLong().toDouble()) v.toLong().toString() else v.toString().trimEnd('0').trimEnd('.')
 }

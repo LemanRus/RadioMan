@@ -36,6 +36,10 @@ class MainActivity : AppCompatActivity() {
         setupActionBarWithNavController(navController, appBarConfiguration)
 
         binding.bottomNavigation.setupWithNavController(navController)
+        // Повторное нажатие на вкладку возвращает в корень её раздела
+        binding.bottomNavigation.setOnItemReselectedListener { item ->
+            navController.popBackStack(item.itemId, false)
+        }
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
             val isTopLevel = destination.id in topLevelDestinations

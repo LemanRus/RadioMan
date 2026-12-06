@@ -38,19 +38,15 @@ object UnitConverter {
         if (value.isBlank()) return ""
         return try {
             if (fromUnit == toUnit) {
-                trimDouble(value.toDouble())
+                ValueFormatter.g(value.toDouble())
             } else {
                 val factor = fromTo[fromUnit + toUnit]
                     ?: return "Непереводимые величины"
-                trimDouble(value.toDouble() * factor)
+                ValueFormatter.g(value.toDouble() * factor)
             }
         } catch (_: NumberFormatException) {
             ValueFormatter.INVALID
         }
     }
 
-    private fun trimDouble(value: Double): String {
-        return if (value == value.toLong().toDouble()) value.toLong().toString()
-        else value.toString().trimEnd('0').trimEnd('.')
-    }
 }

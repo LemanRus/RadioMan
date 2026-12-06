@@ -7,6 +7,9 @@ object E24Nominals {
     )
 
     fun calculateStandardResistor(resistance: Double, goUp: Boolean): Double {
+        // Для нуля, отрицательных, NaN и бесконечных значений ряд E24 не определён:
+        // раньше цикл `while (r < 1) r *= 10` на нуле не завершался.
+        if (resistance.isNaN() || resistance.isInfinite() || resistance <= 0.0) return 0.0
         if (resistance >= 1) {
             var res = resistance
             while (res >= 10) res /= 10.0

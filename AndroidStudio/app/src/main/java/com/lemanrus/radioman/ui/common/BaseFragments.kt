@@ -15,6 +15,12 @@ abstract class ToolbarContentFragment(@LayoutRes private val layoutRes: Int) : F
     @StringRes
     abstract fun screenTitleRes(): Int
 
+    /**
+     * Динамический заголовок (например, «Серия 133»). Если не null, он заменяет заголовок из
+     * [screenTitleRes]. Применять нужно именно в onResume: иначе его перезапишет updateToolbar.
+     */
+    protected open fun screenTitleOverride(): String? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -23,7 +29,10 @@ abstract class ToolbarContentFragment(@LayoutRes private val layoutRes: Int) : F
 
     override fun onResume() {
         super.onResume()
-        (activity as? MainActivity)?.updateToolbar(screenTitleRes(), showBack = true)
+        val activity = activity as? MainActivity ?: return
+        val title = screenTitleOverride()
+        if (title != null) activity.updateToolbarTitle(title)
+        else activity.updateToolbar(screenTitleRes(), showBack = true)
     }
 }
 
