@@ -8,6 +8,7 @@ import android.text.Spanned
 import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
+import android.text.style.StrikethroughSpan
 import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -29,6 +30,12 @@ class AboutFragment : ToolbarContentFragment(R.layout.fragment_about) {
             color = linkColor
         ) {
             startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:electronics@hand-made-tlt.ru")))
+        }.apply {
+            val joke = "с блэкджеком..."
+            val jokeStart = indexOf(joke)
+            if (jokeStart >= 0) {
+                setSpan(StrikethroughSpan(), jokeStart, jokeStart + joke.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
         about.movementMethod = LinkMovementMethod.getInstance()
 

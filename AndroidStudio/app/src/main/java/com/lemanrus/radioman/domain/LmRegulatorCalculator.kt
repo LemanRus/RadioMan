@@ -78,7 +78,7 @@ object LmRegulatorCalculator {
                 val vinText = if (!vout.isNullOrBlank()) {
                     val vo = vout.toDouble()
                     if (vo !in 3.0..38.0) {
-                        "Падение напряжения должно быть больше 2В и меньше 38В!"
+                        "Падение напряжения должно быть от 3В до 38В!"
                     } else {
                         "${ValueFormatter.g(vo + 3.7)} В"
                     }
